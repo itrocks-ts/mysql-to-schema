@@ -132,6 +132,7 @@ export class ToType
 				type.length = 64
 				break
 			case 'blob':
+				if (type.variableLength && type.length !== undefined) break
 			case 'string':
 				if (type.length === undefined)     Object.assign(type, { length: 255, variableLength: true })
 				else if (type.length > 16_777_215) type.length = 4_294_967_295
