@@ -61,6 +61,12 @@ export class ToColumn
 		if (((column.default === null) || (column.default === undefined)) && !column.canBeNull) {
 			column.default = (type.name === 'string') ? '' : undefined
 		}
+		if (
+			(type.name === 'string') && row.EXTRA.includes('DEFAULT_GENERATED')
+			&& /^_[a-z0-9]+(?:\\'\\'|'')$/i.test(column.default ?? '')
+		) {
+			column.default = ''
+		}
 		return column
 	}
 

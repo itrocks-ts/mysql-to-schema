@@ -23,6 +23,8 @@ necessary credentials to connect to it.
 
 ## Usage
 
+MySQL generated empty TEXT defaults are normalised to the empty string used by persistent models.
+
 `@itrocks/mysql-to-schema` exposes a single entry point,
 `MysqlToTable`, which reads the structure of one or more tables from a
 MySQL/MariaDB database and converts them to `Table` objects from the
