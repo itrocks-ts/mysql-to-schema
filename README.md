@@ -220,3 +220,8 @@ This mutates the given `table` object in place.
 - List all tables in a database along with their columns, collations,
   engines, and indexes, either for introspection tools or for
   documentation purposes.
+
+## JSON schema introspection
+
+Native JSON columns retain their JSON type. Functional index expressions are read from MySQL's
+`information_schema.STATISTICS` and normalised for comparison with reflected JSON indexes.

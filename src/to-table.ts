@@ -1,7 +1,8 @@
-import { Table }      from '@itrocks/schema'
-import { Connection } from 'mariadb'
-import { ToColumn }   from './to-column'
-import { ToIndex }    from './to-index'
+import { Table }                from '@itrocks/schema'
+import { Connection }           from 'mariadb'
+import { normalizeJsonIndexes } from './json'
+import { ToColumn }             from './to-column'
+import { ToIndex }              from './to-index'
 
 export interface MysqlTable
 {
@@ -14,7 +15,8 @@ export class ToTable
 {
 
 	toColumn: ToColumn
-	toIndex:  ToIndex
+
+	toIndex: ToIndex
 
 	constructor(
 		public connection: Connection,
@@ -25,8 +27,10 @@ export class ToTable
 
 	async convert(tableName: string, databaseName?: string): Promise<Table>
 	{
-		const databaseSql = databaseName ? `'${databaseName}'` : 'DATABASE()'
-		const query  = 'SELECT ENGINE, TABLE_COLLATION, TABLE_NAME'
+		const databaseSql = databaseName
+			? `'${databaseName}'`
+			: 'DATABASE()'
+		const query = 'SELECT ENGINE, TABLE_COLLATION, TABLE_NAME'
 			+ ' FROM information_schema.TABLES'
 			+ ` WHERE TABLE_NAME = '${tableName}' AND TABLE_SCHEMA = ${databaseSql}`
 		return this.rowToTable((await this.connection.query<MysqlTable[]>(query))[0], databaseName)
@@ -34,8 +38,10 @@ export class ToTable
 
 	async convertMultiple(databaseName?: string): Promise<Table[]>
 	{
-		const databaseSql = databaseName ? `'${databaseName}'` : 'DATABASE()'
-		const query  = 'SELECT ENGINE, TABLE_COLLATION, TABLE_NAME'
+		const databaseSql = databaseName
+			? `'${databaseName}'`
+			: 'DATABASE()'
+		const query = 'SELECT ENGINE, TABLE_COLLATION, TABLE_NAME'
 			+ ' FROM information_schema.TABLES'
 			+ ` WHERE TABLE_SCHEMA = ${databaseSql}`
 			+ ' ORDER BY TABLE_NAME'
@@ -58,6 +64,7 @@ export class ToTable
 
 	normalize(table: Table)
 	{
+		normalizeJsonIndexes(table)
 		const toType = this.toColumn.toType
 		for (const column of table.columns) {
 			toType.normalize(column.type)

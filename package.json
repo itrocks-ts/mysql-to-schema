@@ -5,6 +5,7 @@
 	},
 	"dependencies": {
 		"@itrocks/schema": "latest",
+		"@itrocks/schema-to-mysql": "latest",
 		"mariadb": "^3.4"
 	},
 	"description": "Extracts a MySQL table structure and converts it into a table schema",
@@ -41,5 +42,5 @@
 	"scripts": {
 		"build": "tsc"
 	},
-	"version": "0.1.4"
+	"version": "0.2.0"
 }

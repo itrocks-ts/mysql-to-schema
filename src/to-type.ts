@@ -1,4 +1,5 @@
-import { Type } from '@itrocks/schema'
+import { Type }     from '@itrocks/schema'
+import { jsonType } from './json'
 
 export class ToType
 {
@@ -6,6 +7,8 @@ export class ToType
 	convert(mysqlType: string): Type
 	{
 		const rawType = mysqlType.substring(0, Math.min((mysqlType + '(').indexOf('('), (mysqlType + ' ').indexOf(' ')))
+		const json    = jsonType(rawType)
+		if (json) return json
 		switch (rawType) {
 			case 'binary': case 'blob': case 'longblob': case 'mediumblob': case 'tinyblob': case 'varbinary':
 				return new Type('blob', {
@@ -30,7 +33,7 @@ export class ToType
 			case 'bigint': case 'int': case 'integer': case 'mediumint': case 'smallint': case 'tinyint':
 				return new Type('integer', {
 					length:   this.length(rawType, mysqlType),
-					maxValue:  this.lengthMaxValue(mysqlType, !mysqlType.includes('unsigned')),
+					maxValue: this.lengthMaxValue(mysqlType, !mysqlType.includes('unsigned')),
 					signed:   !mysqlType.includes('unsigned'),
 					zeroFill: mysqlType.includes('zerofill')
 				})
@@ -116,10 +119,10 @@ export class ToType
 	lengthMaxValue(mysqlType: string, signed: boolean): bigint | number | undefined
 	{
 		switch (mysqlType) {
-			case 'tinyint':             return signed ? 127 : 255
-			case 'smallint':            return signed ? 32767 : 65535
-			case 'mediumint':           return signed ? 8388607 : 16777215
-			case 'int': case 'integer': return signed ? 2147483647 : 4294967295
+			case 'tinyint':             return signed ? 127              : 255
+			case 'smallint':            return signed ? 32_767           : 65_535
+			case 'mediumint':           return signed ? 8_388_607        : 16_777_215
+			case 'int': case 'integer': return signed ? 2_147_483_647    : 4_294_967_295
 			case 'bigint':              return signed ? (2n ** 63n - 1n) : (2n ** 64n - 1n)
 		}
 		return undefined
@@ -136,6 +139,7 @@ export class ToType
 					if (type.length <= 65_535) break
 					type.variableLength = false
 				}
+			// noinspection FallThroughInSwitchStatementJS blob continues here
 			case 'string':
 				if (type.length === undefined)     Object.assign(type, { length: 255, variableLength: true })
 				else if (type.length > 16_777_215) type.length = 4_294_967_295
@@ -159,11 +163,11 @@ export class ToType
 				if (type.length === undefined) {
 					type.length = (type.maxValue === undefined) ? 20 : type.maxValue.toString().length
 				}
-				if (type.length > 10)     type.length = 20
-				else if (type.length > 8) type.length = 10
-				else if (type.length > 5) type.length = 8
-				else if (type.length > 3) type.length = 5
-				else                      type.length = 3
+				if      (type.length > 10) type.length = 20
+				else if (type.length > 8)  type.length = 10
+				else if (type.length > 5)  type.length = 8
+				else if (type.length > 3)  type.length = 5
+				else                       type.length = 3
 				break
 			case 'enum': case 'set':
 				type.length = 1_048_575
